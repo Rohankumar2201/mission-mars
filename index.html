@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MISSION MARS — You Are The Astronaut</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LOADER
+  ═══════════════════════════════════════════ -->
+  <div id="loader">
+    <div class="loader-scanlines"></div>
+    <div class="loader-content">
+      <div class="loader-logo-wrap">
+        <div class="loader-logo">MISSION MARS</div>
+        <div class="loader-logo-shadow">MISSION MARS</div>
+      </div>
+      <div class="loader-sub">ARES-7 · DEEP SPACE OPERATIONS · SOL 1</div>
+      <div class="loader-bar-wrap">
+        <div class="loader-bar-track">
+          <div class="loader-bar-fill" id="loader-bar"></div>
+          <div class="loader-bar-glow"></div>
+        </div>
+        <div class="loader-pct" id="loader-pct">0%</div>
+      </div>
+      <div class="loader-status" id="loader-status">INITIALIZING NAVIGATION SYSTEMS...</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       GLOBAL HUD OVERLAY
+  ═══════════════════════════════════════════ -->
+  <div id="hud" class="hud-hidden">
+    <div class="hud-corner hud-tl"></div>
+    <div class="hud-corner hud-tr"></div>
+    <div class="hud-corner hud-bl"></div>
+    <div class="hud-corner hud-br"></div>
+
+    <div class="hud-panel hud-topleft">
+      <span class="hud-lbl">MISSION</span>
+      <span class="hud-val" id="hud-mission">ARES-7</span>
+    </div>
+    <div class="hud-panel hud-topright">
+      <span class="hud-lbl">STATUS</span>
+      <span class="hud-val" id="hud-status">STANDBY</span>
+    </div>
+    <div class="hud-panel hud-bottomleft">
+      <span class="hud-lbl">DIST · MARS</span>
+      <span class="hud-val" id="hud-dist">225,000,000 km</span>
+    </div>
+    <div class="hud-panel hud-bottomright">
+      <span class="hud-lbl">CREW STATUS</span>
+      <span class="hud-val" id="hud-crew">NOMINAL</span>
+    </div>
+
+    <!-- Scanline overlay for the entire experience -->
+    <div class="scanlines"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       THREE.JS CANVAS (fixed star field)
+  ═══════════════════════════════════════════ -->
+  <canvas id="star-canvas"></canvas>
+
+  <!-- ═══════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════ -->
+  <main id="app">
+
+    <!-- ───────────────────────────────────────
+         SECTION 1 · LAUNCH SEQUENCE
+    ─────────────────────────────────────────── -->
+    <section id="s-launch" class="section">
+      <div class="launch-grid-bg"></div>
+
+      <!-- Countdown flash overlay -->
+      <div id="countdown-wrap" class="countdown-wrap hidden">
+        <div class="countdown-digit" id="countdown-digit">3</div>
+        <div class="countdown-ring"></div>
+      </div>
+
+      <!-- Left: Mission brief -->
+      <div class="launch-brief" id="launch-brief">
+        <div class="badge">ARES‑7 · MARS MISSION · T‑00:00:00</div>
+        <h1 class="hero-title">
+          <span class="ht-line">YOU ARE</span>
+          <span class="ht-line ht-accent">THE<br>ASTRONAUT</span>
+        </h1>
+        <p class="hero-sub">Kennedy Space Center · All systems nominal<br>Destination: Olympus Base, Mars</p>
+
+        <div class="checklist" id="checklist">
+          <div class="chk" id="chk-1"><span class="chk-dot"></span>FUEL SYSTEMS — NOMINAL</div>
+          <div class="chk" id="chk-2"><span class="chk-dot"></span>NAVIGATION — ONLINE</div>
+          <div class="chk" id="chk-3"><span class="chk-dot"></span>CREW READY — CONFIRMED</div>
+        </div>
+
+        <button id="launch-btn" class="btn-launch">
+          <span class="btn-scan-line"></span>
+          <span class="btn-label">INITIATE LAUNCH</span>
+          <span class="btn-hint">CLICK TO BEGIN MISSION</span>
+        </button>
+      </div>
+
+      <!-- Center: Rocket -->
+      <div class="rocket-scene" id="rocket-scene">
+        <div class="rocket-glow-ring"></div>
+
+        <!-- Fire / Exhaust (hidden until launch) -->
+        <div class="exhaust" id="exhaust">
+          <div class="flame-core"></div>
+          <div class="flame-outer"></div>
+          <div class="smoke s1"></div>
+          <div class="smoke s2"></div>
+          <div class="smoke s3"></div>
+          <div class="smoke s4"></div>
+        </div>
+
+        <!-- Rocket body -->
+        <div class="rocket" id="rocket">
+          <div class="rk-nosecone"></div>
+          <div class="rk-body">
+            <div class="rk-logo">ARES VII</div>
+            <div class="rk-window"></div>
+            <div class="rk-panel rk-panel-l"></div>
+            <div class="rk-panel rk-panel-r"></div>
+            <div class="rk-stripe"></div>
+          </div>
+          <div class="rk-fins">
+            <div class="rk-fin rk-fin-l"></div>
+            <div class="rk-fin rk-fin-r"></div>
+          </div>
+          <div class="rk-nozzle"></div>
+        </div>
+
+        <!-- Launchpad -->
+        <div class="launchpad">
+          <div class="lp-arm lp-arm-l"></div>
+          <div class="lp-arm lp-arm-r"></div>
+          <div class="lp-base"></div>
+        </div>
+      </div>
+
+      <!-- Right: Coord data -->
+      <div class="launch-coords">
+        <div class="coord-block">
+          <div class="coord-lbl">LATITUDE</div>
+          <div class="coord-val">28.573°N</div>
+        </div>
+        <div class="coord-block">
+          <div class="coord-lbl">LONGITUDE</div>
+          <div class="coord-val">80.649°W</div>
+        </div>
+        <div class="coord-block">
+          <div class="coord-lbl">TARGET</div>
+          <div class="coord-val">MARS</div>
+        </div>
+        <div class="coord-block">
+          <div class="coord-lbl">EST. TRANSIT</div>
+          <div class="coord-val">7 MONTHS</div>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="scroll-cue">
+        <span>SCROLL TO LAUNCH</span>
+        <div class="scroll-chevron"></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────
+         SECTION 2 · DEEP SPACE TRAVEL
+    ─────────────────────────────────────────── -->
+    <section id="s-space" class="section section-tall">
+      <div class="space-sticky">
+
+        <!-- Planets -->
+        <div class="planet-track">
+          <div class="planet earth-planet" id="planet-earth">
+            <div class="earth-clouds"></div>
+            <div class="earth-shine"></div>
+          </div>
+          <div class="orbit-line"></div>
+          <div class="planet mars-planet" id="planet-mars-far">
+            <div class="mars-texture"></div>
+          </div>
+        </div>
+
+        <!-- Spacecraft -->
+        <div class="craft" id="craft">
+          <div class="craft-glow"></div>
+          <div class="craft-body">
+            <div class="craft-nose"></div>
+            <div class="craft-hull"></div>
+            <div class="craft-engine-bay"></div>
+          </div>
+          <div class="craft-panel craft-panel-t"></div>
+          <div class="craft-panel craft-panel-b"></div>
+          <div class="engine-exhaust">
+            <div class="eng-flame e1"></div>
+            <div class="eng-flame e2"></div>
+          </div>
+        </div>
+
+        <!-- Live stats -->
+        <div class="space-stats" id="space-stats">
+          <div class="sstat">
+            <div class="sstat-lbl">VELOCITY</div>
+            <div class="sstat-val" id="ss-vel">29,800 m/s</div>
+          </div>
+          <div class="sstat-divider"></div>
+          <div class="sstat">
+            <div class="sstat-lbl">TRANSIT DAY</div>
+            <div class="sstat-val" id="ss-day">001</div>
+          </div>
+          <div class="sstat-divider"></div>
+          <div class="sstat">
+            <div class="sstat-lbl">SIGNAL DELAY</div>
+            <div class="sstat-val" id="ss-sig">3 min</div>
+          </div>
+        </div>
+
+        <!-- Narrative text -->
+        <div class="space-narrative" id="space-narrative">
+          <h2 class="sn-title">ADRIFT BETWEEN<br><span>WORLDS</span></h2>
+          <p class="sn-body">
+            Earth is a pale blue dot fading behind you.<br>
+            Silence. Weightlessness. 225 million kilometres of void ahead.<br>
+            You are traveling at 29,000 km/h — and you are utterly alone.
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────
+         SECTION 3 · MID-MISSION CHALLENGES
+    ─────────────────────────────────────────── -->
+    <section id="s-challenges" class="section">
+      <div class="danger-vignette" id="danger-vignette"></div>
+
+      <div class="challenge-wrap">
+
+        <!-- Warning strip -->
+        <div class="warn-strip" id="warn-strip">
+          <span class="warn-icon">⚠</span>
+          <span class="warn-msg" id="warn-msg">SYSTEM ALERT DETECTED</span>
+          <span class="warn-icon">⚠</span>
+        </div>
+
+        <!-- CHALLENGE 1 · OXYGEN LEAK -->
+        <div class="c-card" id="c-1" data-cnum="1">
+          <div class="c-hud-row">
+            <span class="c-tag">INCIDENT 01 / 03</span>
+            <div class="o2-gauge">
+              <span class="gauge-lbl">O₂ PRESSURE</span>
+              <div class="gauge-track">
+                <div class="gauge-fill crit-fill" id="o2-fill" style="width:18%"></div>
+              </div>
+              <span class="gauge-val crit-text">18 kPa — CRITICAL</span>
+            </div>
+          </div>
+
+          <h2 class="c-title">OXYGEN LEAK<br><em>MODULE B</em></h2>
+          <p class="c-desc">Hull micro-fracture detected. CO₂ scrubbers failing. Atmospheric pressure dropping 0.4 kPa/s. Crew has approximately 47 seconds to respond before hypoxia onset.</p>
+
+          <div class="c-timer-row">
+            <div class="c-timer" id="ct-1">00:47</div>
+            <div class="c-timer-label">RESPONSE WINDOW</div>
+          </div>
+
+          <div class="c-choices">
+            <button class="c-btn c-btn-red" data-outcome="repair" data-cnum="1">
+              <i class="c-btn-icon">🔧</i>
+              <strong>SEAL THE BREACH</strong>
+              <span>Emergency patch kit — Module B airlock</span>
+            </button>
+            <button class="c-btn c-btn-amber" data-outcome="reroute" data-cnum="1">
+              <i class="c-btn-icon">⚡</i>
+              <strong>REROUTE O₂ FLOW</strong>
+              <span>Switch to backup oxygen reserves</span>
+            </button>
+          </div>
+
+          <div class="c-result" id="cr-1"></div>
+        </div>
+
+        <!-- CHALLENGE 2 · ASTEROID -->
+        <div class="c-card hidden-card" id="c-2" data-cnum="2">
+          <div class="c-hud-row">
+            <span class="c-tag">INCIDENT 02 / 03</span>
+            <div class="radar-box">
+              <div class="radar-ring"></div>
+              <div class="radar-sweep"></div>
+              <div class="radar-blip"></div>
+            </div>
+          </div>
+
+          <h2 class="c-title">ASTEROID<br><em>INCOMING</em></h2>
+          <p class="c-desc">Class-C carbonaceous asteroid, estimated 40 metres diameter. Current trajectory: direct intercept. Impact probability 94.7%. Closing at 23 km/s. You have 23 seconds.</p>
+
+          <div class="c-timer-row">
+            <div class="c-timer" id="ct-2">00:23</div>
+            <div class="c-timer-label">TO IMPACT</div>
+          </div>
+
+          <div class="c-choices">
+            <button class="c-btn c-btn-red" data-outcome="evade" data-cnum="2">
+              <i class="c-btn-icon">💨</i>
+              <strong>EVASIVE BURN</strong>
+              <span>Max thrust — lateral escape vector</span>
+            </button>
+            <button class="c-btn c-btn-amber" data-outcome="shield" data-cnum="2">
+              <i class="c-btn-icon">🛡️</i>
+              <strong>DEPLOY SHIELD</strong>
+              <span>Activate debris deflection array</span>
+            </button>
+          </div>
+
+          <div class="c-result" id="cr-2"></div>
+        </div>
+
+        <!-- CHALLENGE 3 · SOLAR FLARE -->
+        <div class="c-card hidden-card" id="c-3" data-cnum="3">
+          <div class="c-hud-row">
+            <span class="c-tag">INCIDENT 03 / 03</span>
+            <div class="rad-gauge">
+              <span class="gauge-lbl">RADIATION</span>
+              <div class="rad-bars">
+                <div class="rb rb-on"></div>
+                <div class="rb rb-on"></div>
+                <div class="rb rb-on"></div>
+                <div class="rb rb-on"></div>
+                <div class="rb rb-on rb-crit"></div>
+              </div>
+              <span class="gauge-val crit-text">EXTREME</span>
+            </div>
+          </div>
+
+          <h2 class="c-title">SOLAR FLARE<br><em>CME DETECTED</em></h2>
+          <p class="c-desc">X9-class coronal mass ejection incoming. Estimated particle flux: 50 Sv/hr. Lethal threshold: 6 Sv. Hull shielding insufficient. You have 18 seconds to take shelter.</p>
+
+          <div class="c-timer-row">
+            <div class="c-timer" id="ct-3">00:18</div>
+            <div class="c-timer-label">UNTIL IMPACT</div>
+          </div>
+
+          <div class="c-choices">
+            <button class="c-btn c-btn-red" data-outcome="shelter" data-cnum="3">
+              <i class="c-btn-icon">🔒</i>
+              <strong>STORM SHELTER</strong>
+              <span>Seal into radiation-hardened core</span>
+            </button>
+            <button class="c-btn c-btn-amber" data-outcome="deflect" data-cnum="3">
+              <i class="c-btn-icon">⚡</i>
+              <strong>MAGNETIC SHIELD</strong>
+              <span>Activate EM field generator</span>
+            </button>
+          </div>
+
+          <div class="c-result" id="cr-3"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────
+         SECTION 4 · MARS LANDING
+    ─────────────────────────────────────────── -->
+    <section id="s-landing" class="section">
+      <div class="atmo-glow" id="atmo-glow"></div>
+      <div class="entry-heat" id="entry-heat">
+        <div class="heat-bloom"></div>
+        <div class="plasma-trail p1"></div>
+        <div class="plasma-trail p2"></div>
+        <div class="plasma-trail p3"></div>
+      </div>
+
+      <div class="landing-hud">
+        <div class="lhud-item">
+          <span class="lhud-lbl">ALTITUDE</span>
+          <span class="lhud-val" id="lhud-alt">125 km</span>
+        </div>
+        <div class="lhud-item">
+          <span class="lhud-lbl">ENTRY SPEED</span>
+          <span class="lhud-val" id="lhud-spd">5,400 m/s</span>
+        </div>
+        <div class="lhud-item">
+          <span class="lhud-lbl">HULL TEMP</span>
+          <span class="lhud-val crit-text" id="lhud-tmp">1,650°C</span>
+        </div>
+        <div class="lhud-item">
+          <span class="lhud-lbl">INTEGRITY</span>
+          <span class="lhud-val" id="lhud-int">100%</span>
+        </div>
+      </div>
+
+      <div class="landing-center">
+        <h2 class="landing-title" id="landing-title">
+          ENTERING<br><span>MARTIAN ATMOSPHERE</span>
+        </h2>
+
+        <div class="parachute-prompt" id="chute-prompt">
+          <p class="chute-info">ALTITUDE: 7 km &nbsp;·&nbsp; MACH 1.8 &nbsp;·&nbsp; DEPLOY WINDOW OPEN</p>
+          <button id="chute-btn" class="btn-chute">
+            <span class="btn-pulse-ring"></span>
+            <span class="btn-pulse-ring btn-pulse-ring-2"></span>
+            DEPLOY PARACHUTE
+          </button>
+        </div>
+      </div>
+
+      <!-- Mars surface rising from below -->
+      <div class="mars-ground" id="mars-ground">
+        <div class="ground-dust gd1"></div>
+        <div class="ground-dust gd2"></div>
+        <div class="ground-dust gd3"></div>
+        <div class="crater cr1"></div>
+        <div class="crater cr2"></div>
+        <div class="crater cr3"></div>
+        <div class="crater cr4"></div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────────────────────
+         SECTION 5 · MARS EXPLORATION
+    ─────────────────────────────────────────── -->
+    <section id="s-mars" class="section">
+      <div class="mars-bg">
+        <div class="mars-sky-grad"></div>
+        <div class="mars-horizon"></div>
+        <div class="mars-terrain"></div>
+        <!-- Mars sun -->
+        <div class="mars-sun"></div>
+        <!-- Dust devils -->
+        <div class="dust-devil dd1"></div>
+        <div class="dust-devil dd2"></div>
+      </div>
+
+      <div class="exploration-scene">
+
+        <!-- HABITAT HOTSPOT -->
+        <div class="hotspot" id="hs-habitat" data-id="habitat" style="left:18%;bottom:38%">
+          <div class="hs-ping"></div>
+          <div class="hs-dot"></div>
+          <div class="habitat-3d">
+            <div class="hab-dome"></div>
+            <div class="hab-body"></div>
+            <div class="hab-connector"></div>
+            <div class="hab-solar-l"></div>
+            <div class="hab-solar-r"></div>
+            <div class="hab-airlock"></div>
+          </div>
+          <span class="hs-label">HABITAT ALPHA</span>
+        </div>
+
+        <!-- ROVER HOTSPOT -->
+        <div class="hotspot" id="hs-rover" data-id="rover" style="left:52%;bottom:30%">
+          <div class="hs-ping"></div>
+          <div class="hs-dot"></div>
+          <div class="rover-3d">
+            <div class="rov-solar"></div>
+            <div class="rov-mast"></div>
+            <div class="rov-body"></div>
+            <div class="rov-wheel rw1"></div>
+            <div class="rov-wheel rw2"></div>
+            <div class="rov-wheel rw3"></div>
+            <div class="rov-wheel rw4"></div>
+          </div>
+          <span class="hs-label">ROVER ARES</span>
+        </div>
+
+        <!-- OXYGEN SYSTEM HOTSPOT -->
+        <div class="hotspot" id="hs-o2" data-id="oxygen" style="left:76%;bottom:42%">
+          <div class="hs-ping"></div>
+          <div class="hs-dot"></div>
+          <div class="o2-tower">
+            <div class="o2t-top"></div>
+            <div class="o2t-body"></div>
+            <div class="o2t-base"></div>
+            <div class="o2t-led"></div>
+            <div class="o2t-pipe"></div>
+          </div>
+          <span class="hs-label">O₂ GENERATOR</span>
+        </div>
+
+      </div>
+
+      <!-- Info flyout panel -->
+      <div class="info-panel" id="info-panel">
+        <button class="ip-close" id="ip-close">✕ CLOSE</button>
+        <div class="ip-icon" id="ip-icon"></div>
+        <h3 class="ip-title" id="ip-title"></h3>
+        <p class="ip-desc" id="ip-desc"></p>
+        <ul class="ip-stats" id="ip-stats"></ul>
+      </div>
+
+      <!-- FINAL MESSAGE -->
+      <div class="final-msg" id="final-msg">
+        <div class="fm-inner">
+          <div class="fm-star">✦</div>
+          <blockquote class="fm-quote">
+            "Mars is not the destination.<br>
+            <span class="fm-accent">Exploration is."</span>
+          </blockquote>
+          <div class="fm-rule"></div>
+          <p class="fm-meta">ARES‑7 · SOL 1 · OLYMPUS BASE · MISSION ACCOMPLISHED</p>
+          <div class="fm-badge">
+            <span class="fm-badge-label">MISSION</span>
+            <span class="fm-badge-value">COMPLETE</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ═══ LIBRARIES (CDN) ═══ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>
